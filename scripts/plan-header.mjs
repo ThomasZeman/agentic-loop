@@ -25,10 +25,11 @@ export const EFFORT_LEVELS = Object.freeze(['low', 'medium', 'high', 'xhigh', 'm
 export const DEFAULT_EFFORT = 'medium'
 
 /**
- * The model aliases a plan may name; `claude --model` resolves each to the latest of its family.
+ * The model aliases a plan may name; `claude --model` resolves each to the latest of its family
+ * (`fable` added 2026-11-29: Fable 5.2, the most capable model, which plans had started naming).
  * A plan that names none answers `null` and runs on whatever `-Model` the runner was started with.
  */
-export const MODELS = Object.freeze(['opus', 'sonnet', 'haiku'])
+export const MODELS = Object.freeze(['opus', 'sonnet', 'haiku', 'fable'])
 
 /**
  * `---` on the first line, fields, `---`. Tolerates a byte-order mark, CRLF, and trailing

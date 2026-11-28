@@ -158,7 +158,13 @@ describe('readPlanHeader: model', () => {
     for (const model of MODELS) {
       assert.equal(readPlanHeader(`---\nmodel: ${model}\n---\nbody\n`).model, model)
     }
-    assert.deepEqual(MODELS, ['opus', 'sonnet', 'haiku'])
+    assert.deepEqual(MODELS, ['opus', 'sonnet', 'haiku', 'fable'])
+  })
+
+  test('accepts fable, the alias the CLI resolves to the latest Fable model', () => {
+    const header = readPlanHeader(['---', 'effort: high', 'model: fable', '---', 'body', ''].join('\n'))
+    assert.equal(header.model, 'fable')
+    assert.equal(header.problem, null)
   })
 
   test('is forgiving about case and stray space', () => {
@@ -174,7 +180,7 @@ describe('readPlanHeader: model', () => {
     const header = readPlanHeader('---\neffort: high\nmodel: sonet\n---\nbody\n')
     assert.equal(header.model, null)
     assert.match(header.problem, /unknown model 'sonet'/)
-    assert.match(header.problem, /opus, sonnet, haiku/)
+    assert.match(header.problem, /opus, sonnet, haiku, fable/)
   })
 
   test('refuses an empty model declaration', () => {
