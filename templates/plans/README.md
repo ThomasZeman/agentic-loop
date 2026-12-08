@@ -42,7 +42,8 @@ plan. And a **`wont-do` plan has no commit to be tracked by**, so it is settled 
 
 Useful switches: `-Yolo` (skip permission prompts entirely), `-StopOnFailure`,
 `-SkipVerify` (don't re-run package tests after each plan), `-SkipSync` (never contact the
-remote — for running with no network), `-Model sonnet`, `-TimeoutMinutes 45`,
+remote — for running with no network), `-Model sonnet`, `-TimeoutMinutes 45` (hard cap per plan, default 240), `-IdleTimeoutMinutes 20`
+(kill a session whose log stays silent that long, default 30, 0 turns it off),
 `-MaxBudgetUsd 5`, `-KeepPlanBranches`, `-BranchPrefix wip/`, `-ReleaseEachPlan` (tag and push
 every plan that verifies), `-WaitForDeploy` (block on each web deploy instead of handing it over
 as pending — for a standalone run with no ticket loop behind it).

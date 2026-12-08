@@ -21,7 +21,7 @@ verifies the result itself (a new commit, a clean tree, the gates `plans/runner.
 package tests, the visual suite where a package has one, the tsc/eslint count ratchet), and
 fast-forwards the branch into the base branch — pushing it to the remote unless `-SkipSync` —
 then records it in `plans/.state.json`. A single plan can take up to `-TimeoutMinutes` (default
-90) and a full queue runs for hours.
+240; a session silent for `-IdleTimeoutMinutes`, default 30, is killed sooner) and a full queue runs for hours.
 
 **That is why this skill exists.** Running it with the PowerShell tool would pin this session for
 the entire batch, and the run would die with the session. You launch it **detached, in a new
@@ -148,7 +148,7 @@ Queued    : 3 of 25 plans
             23-something.md
             24-something-else.md
             25-a-third-thing.md
-Switches  : (defaults — 90 min/plan, opus, verify on, pushes to the remote)
+Switches  : (defaults — 240 min/plan, opus, verify on, pushes to the remote)
 Merges to : main   <- each plan runs on plan/<plan file> and fast-forwards into this
 On commit : c3eb75f area: last commit subject
 ```

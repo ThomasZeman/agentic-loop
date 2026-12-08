@@ -128,8 +128,17 @@ param(
 
     [string] $Model = 'opus',
 
-    # Hard wall-clock limit per plan.
-    [int] $TimeoutMinutes = 90,
+    # Hard wall-clock limit per plan. A backstop only: a session that hangs is caught far
+    # sooner by -IdleTimeoutMinutes, so this is sized for the largest healthy plan and exists
+    # for the session that stays busy without ever finishing.
+    [int] $TimeoutMinutes = 240,
+
+    # Kill a session whose event log has not grown for this long. A working session writes an
+    # event for every message and tool call, so silence means a hung child or a dead
+    # connection. Must stay above the longest single tool call a session makes (a foreground
+    # command is capped at 10 minutes by the CLI). 0 disables the check. Applies to plan,
+    # repair and conflict sessions alike.
+    [int] $IdleTimeoutMinutes = 30,
 
     # Per-plan spend cap in USD. 0 disables the cap.
     [double] $MaxBudgetUsd = 0,
@@ -804,7 +813,7 @@ function Invoke-ClaudeOnPlan {
 
 <#
 .SYNOPSIS
-    One session on one plan: started, streamed, and killed at the wall. Returns its exit code.
+    One session on one plan: started, streamed, and killed when it goes silent or hits the wall. Returns its exit code.
 #>
 function Start-ClaudeSession {
     param(
@@ -833,10 +842,20 @@ function Start-ClaudeSession {
 
     $deadline = (Get-Date).AddMinutes($SessionTimeoutMinutes)
     $printed = 0
+    $logBytes = -1
+    $lastActivity = Get-Date
 
     while (-not $proc.HasExited) {
         Start-Sleep -Seconds 2
         $printed = Show-NewLogLines -LogFile $LogFile -AlreadyPrinted $printed
+
+        $bytes = Get-LogFileLength -LogFile $LogFile
+        if ($bytes -ne $logBytes) { $logBytes = $bytes; $lastActivity = Get-Date }
+        elseif ($IdleTimeoutMinutes -gt 0 -and ((Get-Date) - $lastActivity).TotalMinutes -ge $IdleTimeoutMinutes) {
+            Write-Host "  !! no output for $IdleTimeoutMinutes min -- the session is hung, killing it" -ForegroundColor Red
+            Stop-ProcessTree -ProcessId $proc.Id
+            return 124
+        }
 
         if ((Get-Date) -gt $deadline) {
             Write-Host "  !! timeout after $SessionTimeoutMinutes min -- killing session" -ForegroundColor Red
@@ -851,6 +870,12 @@ function Start-ClaudeSession {
     $code = $proc.ExitCode
     if ($null -eq $code) { return 0 }
     return $code
+}
+
+function Get-LogFileLength {
+    param([string] $LogFile)
+
+    try { return ([System.IO.FileInfo] $LogFile).Length } catch { return 0 }
 }
 
 function Show-NewLogLines {
